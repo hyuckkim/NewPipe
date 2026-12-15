@@ -609,7 +609,7 @@ public final class VideoDetailFragment
         } else if (id == R.id.detail_video_title_view
                 || id == R.id.detail_title_root_layout
                 || id == R.id.detail_toggle_secondary_controls_view) {
-            toggleTitleAndSecondaryControls();
+            toggleTitleAndControls();
         } else if (id == R.id.overlay_thumbnail || id == R.id.overlay_metadata_layout || id == R.id.overlay_buttons_layout) {
             bottomSheetBehavior.setState(BottomSheetBehavior.STATE_EXPANDED);
         } else if (id == R.id.overlay_play_pause_button) {
@@ -688,16 +688,18 @@ public final class VideoDetailFragment
         return true;
     }
 
-    private void toggleTitleAndSecondaryControls() {
+    private void toggleTitleAndControls() {
         if (binding.detailSecondaryControlPanel.getVisibility() == View.GONE) {
             binding.detailVideoTitleView.setMaxLines(10);
             animateRotation(binding.detailToggleSecondaryControlsView,
                     Player.DEFAULT_CONTROLS_DURATION, 180);
+            binding.detailControlPanel.setVisibility(View.VISIBLE);
             binding.detailSecondaryControlPanel.setVisibility(View.VISIBLE);
         } else {
             binding.detailVideoTitleView.setMaxLines(1);
             animateRotation(binding.detailToggleSecondaryControlsView,
                     Player.DEFAULT_CONTROLS_DURATION, 0);
+            binding.detailControlPanel.setVisibility(View.GONE);
             binding.detailSecondaryControlPanel.setVisibility(View.GONE);
         }
         // view pager height has changed, update the tab layout
@@ -903,27 +905,9 @@ public final class VideoDetailFragment
             return true;
         }
 
-        // If we have something in history of played items we replay it here
-        if (isPlayerAvailable()
-                && player.getPlayQueue() != null
-                && player.videoPlayerSelected()
-                && player.getPlayQueue().previous()) {
-            return true; // no code here, as previous() was used in the if
-        }
-
-        // That means that we are on the start of the stack,
-        if (stack.size() <= 1) {
-            PlayerUiModeController.setOrientation(activity,
-                    ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
-            return false; // let MainActivity handle the onBack (e.g. to minimize the mini player)
-        }
-
-        // Remove top
-        stack.pop();
-        // Get stack item from the new top
-        setupFromHistoryItem(Objects.requireNonNull(stack.peek()));
-
-        return true;
+        PlayerUiModeController.setOrientation(activity,
+                ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+        return false; // let MainActivity handle the onBack (e.g. to minimize the mini player)
     }
 
     private boolean callCommentFragmentOnBack() {
@@ -2002,6 +1986,7 @@ public final class VideoDetailFragment
 
         binding.detailToggleSecondaryControlsView.setVisibility(View.GONE);
         binding.detailTitleRootLayout.setClickable(false);
+        binding.detailControlPanel.setVisibility(View.GONE);
         binding.detailSecondaryControlPanel.setVisibility(View.GONE);
 
         if (binding.relatedItemsLayout != null) {
@@ -2110,6 +2095,7 @@ public final class VideoDetailFragment
         binding.detailTitleRootLayout.setClickable(true);
         binding.detailToggleSecondaryControlsView.setRotation(0);
         binding.detailToggleSecondaryControlsView.setVisibility(View.VISIBLE);
+        binding.detailControlPanel.setVisibility(View.GONE);
         binding.detailSecondaryControlPanel.setVisibility(View.GONE);
 
         sortedVideoStreams = VideoStreamSelector.getSortedStreamVideosList(
