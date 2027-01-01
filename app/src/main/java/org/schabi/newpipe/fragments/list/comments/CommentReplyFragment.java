@@ -5,7 +5,7 @@ import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ImageButton;
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -90,7 +90,7 @@ public class CommentReplyFragment extends StateSaverFragment implements BackPres
                              @Nullable final Bundle savedInstanceState) {
         final View view = inflater.inflate(R.layout.fragment_comments_reply, container,
                 false);
-        final ImageButton backButton = view.findViewById(R.id.backButton);
+        final FloatingActionButton backButton = view.findViewById(R.id.backButton);
         backButton.setOnClickListener(v -> onBackPressed());
 
         final CommentsFragment commentsFragment = CommentsFragment.getInstance(
