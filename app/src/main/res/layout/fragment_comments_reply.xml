@@ -28,7 +28,7 @@
         android:layout_height="wrap_content"
         android:layout_alignParentBottom="true"
         android:layout_alignParentEnd="true"
-        android:layout_margin="16dp"
+        android:layout_margin="12dp"
         android:contentDescription="@string/back"
         app:fabSize="mini"
         app:srcCompat="@drawable/ic_arrow_back" />

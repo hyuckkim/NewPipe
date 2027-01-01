@@ -1,17 +1,24 @@
 package org.schabi.newpipe.fragments.list.comments
 
 import android.view.View
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.res.painterResource
@@ -22,7 +29,7 @@ import org.schabi.newpipe.extractor.comments.CommentsInfo
 import org.schabi.newpipe.info_list.PipePipeComposeTheme
 import java.util.function.IntConsumer
 
-/** Displays the sort orders advertised by the comment service as a floating action button. */
+/** Displays the sort orders advertised by the comment service as a compact floating pill button. */
 class CommentsSortChips(
     private val view: ComposeView,
     private val onSortSelected: IntConsumer,
@@ -38,7 +45,7 @@ class CommentsSortChips(
                 val currentLabel = orders.getOrNull(selected).orEmpty()
                 if (orders.size > 1 && selected in orders.indices) {
                     Box {
-                        ExtendedFloatingActionButton(
+                        Surface(
                             onClick = {
                                 if (orders.size == 2) {
                                     val next = (selected + 1) % orders.size
@@ -48,21 +55,30 @@ class CommentsSortChips(
                                     menuExpanded = true
                                 }
                             },
-                            icon = {
+                            shape = RoundedCornerShape(18.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            contentColor = MaterialTheme.colorScheme.onSurface,
+                            shadowElevation = 4.dp,
+                            tonalElevation = 3.dp,
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
                                 Icon(
                                     painter = painterResource(R.drawable.ic_sort),
                                     contentDescription = null,
+                                    modifier = Modifier.size(16.dp),
                                 )
-                            },
-                            text = {
                                 Text(
                                     text = currentLabel,
                                     fontSize = 12.sp,
                                     lineHeight = 16.sp,
+                                    maxLines = 1,
                                 )
-                            },
-                            elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 4.dp),
-                        )
+                            }
+                        }
 
                         DropdownMenu(
                             expanded = menuExpanded,
@@ -87,15 +103,16 @@ class CommentsSortChips(
         }
     }
 
-    fun update(info: CommentsInfo) {
+    fun update(info: CommentsInfo): Boolean {
         orders = info.sortOrders.map { title ->
             translatedTitle(title)
         }
         selected = info.sortOrder
         menuExpanded = false
-        view.visibility = if (!info.isCommentsDisabled && orders.size > 1 &&
+        val visible = !info.isCommentsDisabled && orders.size > 1 &&
             selected in orders.indices
-        ) View.VISIBLE else View.GONE
+        view.visibility = if (visible) View.VISIBLE else View.GONE
+        return visible
     }
 
     private fun translatedTitle(title: String): String = when (title) {

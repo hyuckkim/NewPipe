@@ -170,7 +170,15 @@ public class CommentsFragment extends BaseListInfoFragment<CommentsInfoItem, Com
 
         if (replies == null && preComment == null) {
             sortOrder = result.getSortOrder();
-            sortChips.update(result);
+            final boolean sortVisible = sortChips.update(result);
+            final int bottomPadding = sortVisible
+                    ? Math.round(56 * getResources().getDisplayMetrics().density)
+                    : 0;
+            itemsList.setPadding(
+                    itemsList.getPaddingLeft(),
+                    itemsList.getPaddingTop(),
+                    itemsList.getPaddingRight(),
+                    bottomPadding);
         }
 
         emptyStateDesc.setText(
