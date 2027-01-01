@@ -5,6 +5,7 @@ on:
   pull_request:
     branches:
       - main
+      - my-index
     paths-ignore:
       - 'README.md'
       - 'fastlane/**'
@@ -13,6 +14,7 @@ on:
   push:
     branches:
       - main
+      - my-index
     paths-ignore:
       - 'README.md'
       - 'fastlane/**'
